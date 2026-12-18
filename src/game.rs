@@ -133,7 +133,6 @@ impl Game {
         }
     }
     pub fn end_turn(&mut self) {
-        // наверное стоит перенести в game.rs и переименовать получше
         if !self.next_player() {
             self.dealer_logic();
         }

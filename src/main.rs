@@ -12,7 +12,7 @@ const CARD_SIZE: (f32, f32) = (62.0, 88.0);
 const PLAYER_CARD_STEP: (f32, f32) = (24.0, -12.0); // вправо и чуть вверх (лесенкой)
 const DEALER_CARD_STEP: (f32, f32) = (26.0, 0.0); // дилеру — ровно в ряд
 
-// Твои откалиброванные координаты фишек очков
+// Координаты фишек очков
 const SCORE_CHIP_POS: [(f32, f32); 5] = [
     (0.236, 0.609),
     (0.360, 0.491),
@@ -39,8 +39,6 @@ const NAME_POS: [(f32, f32); 5] = [
     (0.870, 0.390),
 ];
 
-// В экранных координатах (Y вниз) отрицательный угол наклоняет вправо-вверх (/),
-// положительный — вправо-вниз (\)
 const NAME_ANGLES_DEG: [f32; 5] = [-39.0, -19.0, 0.0, 19.0, 39.0];
 
 const DEALER_CARDS_POS: (f32, f32) = (0.500, 0.715);
@@ -120,7 +118,6 @@ impl eframe::App for BlackjackApp {
 
                 match self.mode {
                     TableMode::Setup => {
-                        // Выбор мест прямо внутри жёлтых рамок 1..5
                         for seat in 0..5 {
                             let (sx, sy) = SEAT_SLOT_POS[seat];
                             let selected = self.selected_seats[seat];
@@ -135,7 +132,6 @@ impl eframe::App for BlackjackApp {
                             }
                         }
 
-                        // Кнопка «Начать» появляется, только если выбрано >= 1 места
                         if self.selected_seats.iter().any(|&s| s) {
                             if overlay_button(
                                 ui,
@@ -183,7 +179,6 @@ impl eframe::App for BlackjackApp {
                                     ),
                                 }
                             } else if i == self.game.current_player {
-                                // Если тёмный текст на оранжевом покажется чётче, можно поставить from_rgb(35, 25, 10)
                                 (egui::Color32::ORANGE, egui::Color32::WHITE)
                             } else if player.hand.strength > 21 {
                                 (egui::Color32::from_rgb(175, 35, 35), egui::Color32::WHITE)
@@ -292,7 +287,6 @@ impl eframe::App for BlackjackApp {
                                 self.game = Game::start(self.selected_seats);
                             }
 
-                            // Прозрачная кнопка поверх слота справа внизу
                             if overlay_button(
                                 ui,
                                 to_pos(NEW_ROUND_BTN_POS.0, NEW_ROUND_BTN_POS.1),
@@ -328,7 +322,6 @@ impl eframe::App for BlackjackApp {
                     }
                 }
 
-                // Подписи имён рисуем поверх карт и слотов
                 for seat in 0..5 {
                     if self.selected_seats[seat] || self.mode == TableMode::Setup {
                         let (nx, ny) = NAME_POS[seat];
@@ -438,7 +431,6 @@ fn draw_card(ui: &egui::Ui, top_left: egui::Pos2, size: egui::Vec2, card: &Card)
     let rank = card.rank.symbol();
     let suit = card.suit.symbol();
 
-    // Номинал и масть столбиком в левом верхнем углу
     let pad_x = size.x * 0.20;
     painter.text(
         egui::pos2(rect.left() + pad_x, rect.top() + size.y * 0.04),
@@ -455,7 +447,6 @@ fn draw_card(ui: &egui::Ui, top_left: egui::Pos2, size: egui::Vec2, card: &Card)
         color,
     );
 
-    // Крупная масть ближе к центру
     painter.text(
         rect.center() + egui::vec2(size.x * 0.08, size.y * 0.08),
         egui::Align2::CENTER_CENTER,
@@ -476,13 +467,11 @@ fn rotated_pill_points(center: egui::Pos2, size: egui::Vec2, angle: f32) -> Vec<
     let segs = 10;
     let mut pts = Vec::with_capacity((segs + 1) * 2);
 
-    // Левая полуокружность (снизу -> влево -> вверх)
     for i in 0..=segs {
         let a = std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * (i as f32 / segs as f32);
         let local = egui::vec2(-half_inner + r * a.cos(), r * a.sin());
         pts.push(center + rotate_vec(local, angle));
     }
-    // Правая полуокружность (сверху -> вправо -> вниз)
     for i in 0..=segs {
         let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * (i as f32 / segs as f32);
         let local = egui::vec2(half_inner + r * a.cos(), r * a.sin());
@@ -506,7 +495,6 @@ fn editable_name_badge(
     let is_editing = *editing_seat == Some(seat);
 
     if is_editing {
-        // При вводе оставляем плашку горизонтальной для удобства
         let rect = egui::Rect::from_center_size(center, size);
         let corner = egui::CornerRadius::same((size.y * 0.5).clamp(0.0, 255.0) as u8);
 
@@ -554,7 +542,6 @@ fn editable_name_badge(
         let bbox = egui::Rect::from_points(&pill_pts);
         let response = ui.allocate_rect(bbox, egui::Sense::click());
 
-        // Проверяем попадание мыши в локальных (неповёрнутых) координатах плашки
         let inside = |p: egui::Pos2| {
             let local = rotate_vec(p - center, -angle);
             local.x.abs() <= size.x * 0.5 && local.y.abs() <= size.y * 0.5
@@ -774,4 +761,3 @@ fn draw_banner(
     let text_pos = center - galley.size() * 0.5;
     painter.add(egui::epaint::TextShape::new(text_pos, galley, text_color));
 }
-
