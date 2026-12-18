@@ -1,0 +1,10 @@
+[package]
+name = "blackjack"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.38.1"
+egui_extras = { version = "0.38.1", features = ["all_loaders"] }
+image = { version = "0.25.10", features = ["jpeg", "png", "webp"] }
+rand = "0.10.5"
